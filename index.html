@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Surprise</title>
+    <style>
+        /* ==========================================
+           GLOBAL STYLES & THEME
+           ========================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: #0f0c1b;
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
+                radial-gradient(at 50% 0%, hsla(339,49%,15%,1) 0, transparent 50%), 
+                radial-gradient(at 100% 0%, hsla(225,39%,12%,1) 0, transparent 50%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Responsive Container */
+        .screen-container {
+            width: 95%;
+            max-width: 950px;
+            aspect-ratio: 16 / 10;
+            background: linear-gradient(135deg, #470d17 0%, #20050a 100%);
+            color: #ffffff;
+            position: relative;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+
+        @media (max-width: 768px) {
+            .screen-container {
+                aspect-ratio: auto;
+                min-height: 85vh;
+            }
+        }
+
+        /* Viewport sections */
+        .view {
+            display: none;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            padding: 40px;
+            opacity: 0;
+            transition: opacity 0.4s ease-in-out;
+        }
+
+        .view.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 1;
+            z-index: 2;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        /* ==========================================
+           VIEW 1: PASSCODE SCREEN
+           ========================================== */
+        .passcode-layout {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            align-items: center;
+            justify-content: space-around;
+        }
+
+        .passcode-left {
+            width: 45%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .large-polaroid-frame {
+            background: #ffffff;
+            padding: 16px 16px 40px 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+            width: 280px;
+            aspect-ratio: 1;
+            border-radius: 4px;
+            transform: rotate(-3deg);
+            transition: transform 0.3s ease;
+            position: relative;
+        }
+
+        .large-polaroid-frame:hover {
+            transform: rotate(0deg) scale(1.03);
+        }
+
+        .large-polaroid-frame::before {
+            content: '📌';
+            position: absolute;
+            top: -16px;
+            left: calc(50% - 12px);
+            font-size: 1.4rem;
+            z-index: 5;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .large-polaroid-content {
+            width: 100%;
+            height: 100%;
+            background: #2a2a2a;
+            overflow: hidden;
+            border: 1px solid #e5e5e5;
+        }
+
+        .large-polaroid-content img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .passcode-right {
+            width: 45%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+            padding: 30px 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .passcode-right h2 {
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #fff;
+        }
+
+        .slots-container {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .slot {
+            width: 45px;
+            height: 45px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            color: #ffd166;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            transition: all 0.2s ease;
+        }
+
+        .slot.filled {
+            background: #fff;
+            border-color: #fff;
+            box-shadow: 0 0 15px rgba(255, 209, 102, 0.6);
+        }
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .key {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            font-size: 1.25rem;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .key:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .unlock-btn {
+            background: linear-gradient(90deg, #ff4d6d, #ff758f);
+            color: white;
+            padding: 12px 35px;
+            border-radius: 25px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            box-shadow: 0 4px 15px rgba(255, 77, 109, 0.4);
+        }
+
+        .unlock-btn:hover {
+            box-shadow: 0 6px 20px rgba(255, 77, 109, 0.6);
+            transform: translateY(-2px);
+        }
+
+        /* Feedback Screen */
+        .feedback-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 12, 27, 0.95);
+            color: #fff;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .feedback-screen h1 {
+            font-size: 2.2rem;
+            letter-spacing: 3px;
+            margin-bottom: 20px;
+            color: #ff4d6d;
+        }
+
+        .retry-btn {
+            background: #ff4d6d;
+            color: #fff;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: bold;
+            margin-top: 20px;
+            box-shadow: 0 4px 10px rgba(255,77,109,0.3);
+        }
+
+        /* ==========================================
+           VIEW 2: GIFT SELECTION HUB
+           ========================================== */
+        #view-gifts h2 {
+            font-size: 1.8rem;
+            margin-bottom: 35px;
+            letter-spacing: 3px;
+            color: #fff;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .gifts-container {
+            display: flex;
+            gap: 35px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .gift-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .gift-icon {
+            width: 125px;
+            height: 125px;
+            background: linear-gradient(135deg, #ff85a2 0%, #ff4d6d 100%);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4.5rem;
+            box-shadow: 0 12px 24px rgba(0,0,0,0.4), inset 0 -8px 0 rgba(0,0,0,0.15);
+            position: relative;
+            border: 3px solid #ffffff;
+        }
+
+        .gift-box:hover {
+            transform: scale(1.15) translateY(-12px);
+        }
+
+        .gift-box:hover .gift-icon {
+            animation: boxWobble 0.6s ease-in-out infinite alternate;
+        }
+
+        @keyframes boxWobble {
+            0% { transform: rotate(-3deg); }
+            100% { transform: rotate(3deg); }
+        }
+
+        .gift-icon::before {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 100%;
+            background: #fff0f3;
+            left: calc(50% - 10px);
+            top: 0;
+            border-radius: 2px;
+        }
+        .gift-icon::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 20px;
+            background: #fff0f3;
+            top: calc(50% - 10px);
+            left: 0;
+            border-radius: 2px;
+        }
+
+        .gift-box span {
+            z-index: 2;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));
+        }
+
+        .gift-label {
+            margin-top: 18px;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+            padding: 6px 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.3);
+            font-weight: 600;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .back-to-gifts {
+            position: absolute;
+            top: 25px;
+            left: 25px;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(5px);
+            color: white;
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            border: 1px solid rgba(255,255,255,0.2);
+            z-index: 10;
+            font-weight: 600;
+        }
+
+        #gift-1 .back-to-gifts {
+            background: rgba(142, 202, 230, 0.3);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+        #gift-3 .back-to-gifts {
+            color: #3d405b;
+            background: rgba(61, 64, 91, 0.15);
+            border-color: rgba(61, 64, 91, 0.2);
+            top: 20px;
+            left: 20px;
+        }
+
+        .back-to-gifts:hover {
+            background: rgba(255,255,255,0.35);
+        }
+
+        /* ==========================================
+           SURPRISE PAGES (GIFT CONTENT)
+           ========================================== */
+        .gift-content-layout {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+            z-index: 2;
+        }
+
+        .text-column {
+            width: 45%;
+            font-size: 1.05rem;
+            line-height: 1.7;
+            z-index: 3;
+        }
+
+        .text-column h1, .text-column h2, .text-column h3 {
+            color: #ff85a2;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .media-column {
+            width: 52%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 3;
+        }
+
+        /* ==========================================
+           SURPRISE 1: CAMERA DISPLAY & STYLING
+           ========================================== */
+        #gift-1 {
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            position: relative;
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.5);
+            padding: 45px 55px;
+        }
+
+        #gift-1::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            bottom: 20px;
+            border: 3px double #8ecae6;
+            border-radius: 12px;
+            pointer-events: none;
+            opacity: 0.85;
+            box-shadow: inset 0 0 15px rgba(142, 202, 230, 0.2), 0 0 10px rgba(142, 202, 230, 0.1);
+            z-index: 1;
+        }
+
+        #gift-1 .text-column h3 {
+            color: #8ecae6;
+            font-size: 1.6rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .surprise1-letter {
+            max-height: 340px;
+            overflow-y: auto;
+            padding-right: 15px;
+            color: #f0f8ff;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        .surprise1-letter::-webkit-scrollbar {
+            width: 6px;
+        }
+        .surprise1-letter::-webkit-scrollbar-thumb {
+            background: #8ecae6;
+            border-radius: 3px;
+        }
+
+        /* ==========================================
+           SURPRISE 3 BACKGROUND
+           ========================================== */
+        #gift-3 {
+            background-color: #f4f1de;
+            color: #3d405b;
+            position: relative;
+        }
+        #gift-3 h2 {
+            color: #3d405b;
+            z-index: 2;
+            margin-bottom: 5px;
+        }
+        .doodle-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.25;
+            background-image: 
+                radial-gradient(circle at 15% 25%, #e07a5f 2px, transparent 3px),
+                radial-gradient(circle at 13% 28%, #e07a5f 3px, transparent 4px),
+                radial-gradient(circle at 17% 28%, #e07a5f 1px, transparent 2px),
+                radial-gradient(circle at 25% 75%, transparent 20px, #81b29a 20px, #81b29a 22px, transparent 22px),
+                radial-gradient(circle at 85% 20%, #f2cc8f 4px, transparent 5px),
+                radial-gradient(circle at 88% 25%, #f2cc8f 2px, transparent 3px),
+                radial-gradient(circle at 50% 15%, #e07a5f 4px, transparent 5px),
+                radial-gradient(circle at 78% 80%, #e07a5f 5px, transparent 6px);
+        }
+
+        /* ==========================================
+           GIFT MEDIA COMPONENTS
+           ========================================== */
+
+        /* Surprise 1: Enlarged Viewfinder Camera Frame */
+        .camera-frame {
+            width: 100%;
+            max-width: 460px;
+            aspect-ratio: 3 / 2;
+            border: 12px solid #ffffff;
+            border-radius: 24px;
+            position: relative;
+            background: #1a1a1a;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            overflow: hidden;
+        }
+        .camera-lens {
+            position: absolute;
+            top: -15px;
+            left: 35px;
+            width: 45px;
+            height: 15px;
+            background: #8ecae6;
+            border-radius: 4px 4px 0 0;
+        }
+        .camera-display-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Gift 2: CAKE STYLING */
+        .cake-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 10px;
+            cursor: pointer;
+            position: relative;
+            transform: scale(1.15);
+        }
+
+        .cake-confetti-bg {
+            position: absolute;
+            width: 340px;
+            height: 300px;
+            pointer-events: none;
+            top: -70px;
+            z-index: 1;
+            background-image: 
+                radial-gradient(circle at 12% 15%, #ffd166 6px, transparent 7px),
+                radial-gradient(circle at 88% 10%, #ff4d6d 7px, transparent 8px),
+                radial-gradient(circle at 5% 65%, #06d6a0 6px, transparent 7px),
+                radial-gradient(circle at 95% 60%, #118ab2 7px, transparent 8px),
+                radial-gradient(circle at 25% 8%, #ff85a2 5px, transparent 6px),
+                radial-gradient(circle at 75% 20%, #ffd166 6px, transparent 7px),
+                radial-gradient(circle at 18% 40%, #06d6a0 5px, transparent 6px),
+                radial-gradient(circle at 82% 45%, #ff4d6d 5px, transparent 6px),
+                radial-gradient(circle at 50% 5%, #fff 2px, transparent 3px),
+                radial-gradient(circle at 35% 85%, #ffd166 4px, transparent 5px),
+                radial-gradient(circle at 65% 80%, #ffafcc 4px, transparent 5px);
+        }
+
+        .cake-graphic-3tier {
+            width: 240px;
+            height: 220px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            z-index: 2;
+        }
+
+        .cake-stand {
+            width: 260px;
+            height: 12px;
+            background: linear-gradient(to right, #e9ecef, #f8f9fa, #dee2e6);
+            border-radius: 20px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+            z-index: 1;
+            margin-bottom: -2px;
+        }
+
+        .cake-tier-bottom {
+            width: 220px;
+            height: 75px;
+            background: linear-gradient(135deg, #a2d2ff 0%, #72efdd 100%);
+            border-radius: 0 0 16px 16px;
+            position: relative;
+            border: 4px solid #ffffff;
+            border-top: none;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.25);
+            z-index: 2;
+        }
+        .cake-tier-bottom::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -4px;
+            width: calc(100% + 8px);
+            height: 26px;
+            background: #ffffff;
+            border-radius: 0 0 10px 10px;
+            clip-path: polygon(0% 0%, 100% 0%, 100% 75%, 93% 55%, 86% 92%, 79% 60%, 72% 85%, 65% 55%, 58% 95%, 51% 60%, 44% 88%, 37% 55%, 30% 90%, 23% 58%, 16% 85%, 9% 50%, 0% 80%);
+        }
+
+        .cake-tier-middle {
+            width: 170px;
+            height: 60px;
+            background: linear-gradient(135deg, #bde0fe 0%, #a2d2ff 100%);
+            border-radius: 0 0 12px 12px;
+            position: relative;
+            border: 4px solid #ffffff;
+            border-top: none;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+            z-index: 3;
+            margin-bottom: -4px;
+        }
+        .cake-tier-middle::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -4px;
+            width: calc(100% + 8px);
+            height: 22px;
+            background: #ffffff;
+            border-radius: 0 0 8px 8px;
+            clip-path: polygon(0% 0%, 100% 0%, 100% 75%, 90% 50%, 80% 90%, 70% 55%, 60% 85%, 50% 50%, 40% 95%, 30% 55%, 20% 88%, 10% 45%, 0% 75%);
+        }
+
+        .cake-tier-top {
+            width: 120px;
+            height: 50px;
+            background: linear-gradient(135deg, #ffafcc 0%, #ffc8dd 100%);
+            border-radius: 0 0 8px 8px;
+            position: relative;
+            border: 4px solid #ffffff;
+            border-top: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            z-index: 4;
+            margin-bottom: -4px;
+        }
+        .cake-tier-top::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -4px;
+            width: calc(100% + 8px);
+            height: 18px;
+            background: #ffffff;
+            border-radius: 0 0 6px 6px;
+            clip-path: polygon(0% 0%, 100% 0%, 100% 80%, 86% 50%, 72% 92%, 58% 55%, 44% 85%, 30% 48%, 16% 90%, 0% 65%);
+        }
+
+        .cake-deco-dots {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #ff4d6d;
+            border-radius: 50%;
+            bottom: 12px;
+            left: 25px;
+            box-shadow: 50px 8px 0 #ffd166, 110px -2px 0 #ff4d6d, 160px 5px 0 #ffd166;
+            z-index: 5;
+        }
+
+        .macaron-topper {
+            position: absolute;
+            width: 16px;
+            height: 10px;
+            background: #ffb703;
+            border-radius: 4px;
+            top: -12px;
+            left: 15px;
+            box-shadow: 70px 0px 0 #06d6a0;
+            z-index: 5;
+        }
+
+        .candle-group {
+            position: absolute;
+            top: -35px;
+            width: 100%;
+            height: 35px;
+            z-index: 5;
+        }
+        .candle {
+            width: 7px;
+            height: 35px;
+            background: linear-gradient(to right, #ffd166, #ffb703);
+            position: absolute;
+            border-radius: 2px;
+        }
+        .candle.center { left: calc(50% - 3.5px); height: 38px; top: -3px; }
+        .candle.left { left: 25%; transform: rotate(-8deg); }
+        .candle.right { right: 25%; transform: rotate(8deg); }
+
+        .flame {
+            width: 11px;
+            height: 20px;
+            background: radial-gradient(circle at 50% 100%, #ff0000 0%, #ffb703 60%, #ffffff 100%);
+            border-radius: 50% 50% 20% 20%;
+            position: absolute;
+            top: -18px;
+            left: -2px;
+            animation: flicker 0.15s infinite alternate;
+            box-shadow: 0 0 15px #ffb703;
+        }
+        .candle.left .flame { animation-delay: 0.05s; }
+        .candle.right .flame { animation-delay: 0.1s; }
+
+        .flame.blown-out {
+            display: none !important;
+        }
+
+        @keyframes flicker {
+            0% { transform: scale(1) rotate(-1deg); }
+            100% { transform: scale(1.15) rotate(1deg) translateY(-1px); }
+        }
+
+        /* ==========================================
+           Surprise 3: Clothesline Banner Polaroids
+           ========================================== */
+        .banner-container {
+            width: 100%;
+            position: relative;
+            margin-top: 15px;
+            min-height: 280px;
+            z-index: 2;
+        }
+
+        .banner-string {
+            position: absolute;
+            top: 20px;
+            left: 2%;
+            width: 96%;
+            height: 70px;
+            border-bottom: 2px dashed #8d99ae;
+            border-radius: 0 0 50% 50% / 0 0 100% 100%;
+            pointer-events: none;
+        }
+
+        .banner-clothesline {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            width: 96%;
+            margin: 0 auto;
+            position: relative;
+            padding-top: 40px;
+            gap: 10px;
+        }
+
+        .polaroid-flag {
+            background: white;
+            padding: 10px 10px 28px 10px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            width: 165px;
+            position: relative;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .polaroid-flag::before {
+            content: '📌';
+            position: absolute;
+            top: -16px;
+            left: calc(50% - 11px);
+            font-size: 1.1rem;
+            z-index: 5;
+        }
+
+        .polaroid-flag:nth-child(1) { transform: translateY(-5px) rotate(-5deg); }
+        .polaroid-flag:nth-child(2) { transform: translateY(18px) rotate(3deg); }
+        .polaroid-flag:nth-child(3) { transform: translateY(-8px) rotate(-1deg); }
+        .polaroid-flag:nth-child(4) { transform: translateY(22px) rotate(4deg); }
+        .polaroid-flag:nth-child(5) { transform: translateY(-2px) rotate(-4deg); }
+
+        .polaroid-flag:hover {
+            transform: scale(1.18) translateY(5px) rotate(0deg) !important;
+            z-index: 10;
+            box-shadow: 0 18px 35px rgba(0,0,0,0.25);
+        }
+
+        .polaroid-img, .polaroid-video {
+            width: 145px;
+            height: 145px;
+            object-fit: cover;
+            background: #e5e5e5;
+            display: block;
+        }
+
+        /* ==========================================
+           Gift 4: Video Player & Audio Controller Layout
+           ========================================== */
+        .video-player-frame {
+            width: 100%;
+            max-width: 340px;
+            background: rgba(255, 255, 255, 0.95);
+            color: #1a1a1a;
+            padding: 22px;
+            border-radius: 24px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+        }
+
+        .video-container-wrap {
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: 16px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+            background: #1a1a1a;
+        }
+
+        .video-container-wrap video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .player-controls-row {
+            background: #f1f3f5;
+            padding: 12px 20px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            color: #495057;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 12px;
+        }
+
+        .play-btn {
+            background: #ff4d6d;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: bold;
+            box-shadow: 0 2px 6px rgba(255,77,109,0.4);
+        }
+
+        .scrollable-letter {
+            max-height: 250px;
+            overflow-y: auto;
+            padding-right: 12px;
+            text-align: left;
+            font-size: 0.95rem;
+            color: #fff0f3;
+        }
+
+        .scrollable-letter::-webkit-scrollbar {
+            width: 6px;
+        }
+        .scrollable-letter::-webkit-scrollbar-thumb {
+            background: #ff4d6d;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+
+<audio id="birthday-song" src="song.mp3" preload="auto"></audio>
+
+<div class="screen-container">
+
+    <div id="view-passcode" class="view active">
+        <div class="passcode-layout">
+            
+            <div class="passcode-left">
+                <div class="large-polaroid-frame">
+                    <div class="large-polaroid-content">
+                        <img src="some2.jpeg" alt="Passcode Feature Cover Photo">
+                    </div>
+                </div>
+            </div>
+
+            <div class="passcode-right">
+                <h2>Enter Passcode</h2>
+                <div class="slots-container">
+                    <div class="slot" id="slot-0"></div>
+                    <div class="slot" id="slot-1"></div>
+                    <div class="slot" id="slot-2"></div>
+                    <div class="slot" id="slot-3"></div>
+                </div>
+                <div class="keypad">
+                    <button class="key" onclick="pressKey('1')">1</button>
+                    <button class="key" onclick="pressKey('2')">2</button>
+                    <button class="key" onclick="pressKey('3')">3</button>
+                    <button class="key" onclick="pressKey('4')">4</button>
+                    <button class="key" onclick="pressKey('5')">5</button>
+                    <button class="key" onclick="pressKey('6')">6</button>
+                    <button class="key" onclick="pressKey('7')">7</button>
+                    <button class="key" onclick="pressKey('8')">8</button>
+                    <button class="key" onclick="pressKey('9')">9</button>
+                    <button class="key" onclick="pressKey('*')">*</button>
+                    <button class="key" onclick="pressKey('0')">0</button>
+                    <button class="key" onclick="pressKey('#')">#</button>
+                </div>
+                <button class="unlock-btn" onclick="verifyPasscode()">UNLOCK</button>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="error-screen" class="feedback-screen">
+        <h1>WRONG PASSCODE</h1>
+        <p style="font-size: 2rem;">❌</p>
+        <button class="retry-btn" onclick="hideError()">TRY AGAIN</button>
+    </div>
+
+    <div id="view-gifts" class="view">
+        <h2>TAP TO UNWRAP YOUR SURPRISES</h2>
+        <div class="gifts-container">
+            <div class="gift-box" onclick="showGiftPage('gift-1')">
+                <div class="gift-icon"><span>🎁</span></div>
+                <div class="gift-label">Surprise 1</div>
+            </div>
+            <div class="gift-box" onclick="showGiftPage('gift-2')">
+                <div class="gift-icon"><span>🎁</span></div>
+                <div class="gift-label">Surprise 2</div>
+            </div>
+            <div class="gift-box" onclick="showGiftPage('gift-3')">
+                <div class="gift-icon"><span>🎁</span></div>
+                <div class="gift-label">Surprise 3</div>
+            </div>
+            <div class="gift-box" onclick="showGiftPage('gift-4')">
+                <div class="gift-icon"><span>🎁</span></div>
+                <div class="gift-label">Surprise 4</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="gift-1" class="view">
+        <button class="back-to-gifts" onclick="showGiftsHub()">← Back Hub</button>
+        <div class="gift-content-layout">
+            <div class="text-column">
+                <div class="surprise1-letter">
+                    <h3>Happy Birthdayyy, Aishna</h3>
+                    <p>Aishnaaaaaaaaaaa...... I could never have imagined how important our friendship would become to me. Thank you for always being there for me, supporting me in every decision I make, u made me feel so loved over these yearsssss. ❤️❤️</p><br>
+                    
+                    <p>You have been like a soul sister to me. I will always remember apne late night calls, sath me padhnaa for hours, listening and talking to each other about everything and anything, you staying at my place and us having too much fun…. tune realise nahi kiya hoga but honestly having you in my life just makes it so much easy, knowing that I have someone who I can go to whenever the world feels a little heavy….. and I will try my level best to be that person for you as well.</p><br>
+                    
+                    <p>Staying apart has really tested us in many ways but no matter what you just never left my side and I am realllyyyy grateful for it. Happyyy Birthdayyyy meri drama queennnn jiska pehla pyar wala phase bhi deka hain aur pehla heartbreak wala bhi… tu janti nahi hain aur log kitna hi tujhe kuch bh bol le but you are the most caring, understanding, sweetest person I know… tu Banti hogi upar se baddie but adar se bahut badiii softie hain jo abhi bhi apne bestfriends ke needs pehle rakhti hain…. cutieee hain tu meriiiii</p><br>
+
+                    <p>Welcome to adulthood!! I wish you loads of happiness, success, create unforgettable memories, and new adventures. Achieve all the things you've been working towards and just be yourself. Before I end this, I just want you to know that no matter where life takes us or how busy we get, I will always be there for you and to support you in every decision you make no matter what.❤️❤️ .</p>
+                </div>
+            </div>
+            <div class="media-column">
+                <div class="camera-frame">
+                    <div class="camera-lens"></div>
+                    <img class="camera-display-img" src="some11.jpeg" alt="Viewfinder Snapshot">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="gift-2" class="view">
+        <button class="back-to-gifts" onclick="showGiftsHub()">← Back Hub</button>
+        <div class="gift-content-layout">
+            <div class="text-column">
+                <h1>MAKE A GRAND WISH</h1>
+                <p style="color: #ff85a2; font-weight: bold; margin: 15px 0;">Click the magnificent cake to blow out your candles!</p>
+                <p>I pray that all your dreams come true and that you are always happy...</p>
+            </div>
+            <div class="media-column">
+                <div class="cake-container" onclick="blowCandle()">
+                    <div class="cake-confetti-bg"></div>
+                    
+                    <div class="cake-graphic-3tier">
+                        <div class="cake-tier-top">
+                            <div class="macaron-topper"></div>
+                            <div class="candle-group">
+                                <div class="candle left"><div class="flame cake-flame"></div></div>
+                                <div class="candle center"><div class="flame cake-flame"></div></div>
+                                <div class="candle right"><div class="flame cake-flame"></div></div>
+                            </div>
+                        </div>
+                        <div class="cake-tier-middle"></div>
+                        <div class="cake-tier-bottom">
+                            <div class="cake-deco-dots"></div>
+                        </div>
+                        <div class="cake-stand"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="gift-3" class="view">
+        <div class="doodle-overlay"></div>
+        <button class="back-to-gifts" onclick="showGiftsHub()">← Back Hub</button>
+        <h2>Moments I Cherish With You</h2>
+        
+        <div class="banner-container">
+            <div class="banner-string"></div>
+            <div class="banner-clothesline">
+                <div class="polaroid-flag">
+                    <img class="polaroid-img" src="some1.jpeg" alt="Memory 1">
+                </div>
+                <div class="polaroid-flag">
+                    <img class="polaroid-img" src="some4.jpeg" alt="Memory 2">
+                </div>
+                <div class="polaroid-flag">
+                    <video class="polaroid-video" src="222.mp4" controls muted loop></video>
+                </div>
+                <div class="polaroid-flag">
+                    <img class="polaroid-img" src="some8.jpeg" alt="Memory 4">
+                </div>
+                <div class="polaroid-flag">
+                    <img class="polaroid-img" src="some3.jpeg" alt="Memory 5">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="gift-4" class="view">
+        <button class="back-to-gifts" onclick="showGiftsHub()">← Back Hub</button>
+        <div class="gift-content-layout">
+            <div class="text-column">
+                <div class="scrollable-letter">
+                    <p>This videoo is a representation of the time well spent together; All the little laughs, late night calls, nightstayssss and everythingggg elseee!!!</p><br>
+                    <p>Once again I wish you a veryyy Hapyy Birthday aishnaaa. May all your wishes come true. I Love youuuu!!! 💕❤️😘😘.</p>
+                </div>
+            </div>
+            <div class="media-column">
+                <div class="video-player-frame">
+                    <div class="video-container-wrap">
+                        <video src="444.mp4" controls loop playsinline></video>
+                    </div>
+                    <h4 style="margin-bottom: 3px;">Our Memories</h4>
+                    
+                    <div class="player-controls-row">
+                        <button class="play-btn" id="music-toggle-btn" onclick="toggleMusic()">▶</button>
+                        <span id="music-time-display" style="font-family: monospace; letter-spacing: 1px;">0:00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const CORRECT_PASSCODE = "1808"; 
+    let currentInput = "";
+    
+    const audioTrack = document.getElementById('birthday-song');
+    const playBtn = document.getElementById('music-toggle-btn');
+    const timeDisplay = document.getElementById('music-time-display');
+
+    function pressKey(num) {
+        if (currentInput.length < 4) {
+            currentInput += num;
+            updatePasscodeDisplay();
+        }
+    }
+
+    function pressBackspace() {
+        if (currentInput.length > 0) {
+            currentInput = currentInput.slice(0, -1);
+            updatePasscodeDisplay();
+        }
+    }
+
+    document.addEventListener('keydown', function(event) {
+        if (document.getElementById('view-passcode').classList.contains('active')) {
+            if (event.key >= '0' && event.key <= '9') {
+                pressKey(event.key);
+            } else if (event.key === '*' || event.key === '#') {
+                pressKey(event.key);
+            } else if (event.key === 'Backspace') {
+                pressBackspace();
+            } else if (event.key === 'Enter') {
+                verifyPasscode();
+            }
+        }
+    });
+
+    function updatePasscodeDisplay() {
+        for (let i = 0; i < 4; i++) {
+            const slot = document.getElementById(`slot-${i}`);
+            if (i < currentInput.length) {
+                slot.innerText = "★"; 
+                slot.classList.add("filled");
+            } else {
+                slot.innerText = "";
+                slot.classList.remove("filled");
+            }
+        }
+    }
+
+    function verifyPasscode() {
+        if (currentInput === CORRECT_PASSCODE) {
+            switchView("view-gifts");
+        } else {
+            document.getElementById("error-screen").style.display = "flex";
+        }
+    }
+
+    function hideError() {
+        document.getElementById("error-screen").style.display = "none";
+        currentInput = "";
+        updatePasscodeDisplay();
+    }
+
+    function blowCandle() {
+        const flames = document.querySelectorAll(".cake-flame");
+        flames.forEach(f => f.classList.toggle("blown-out"));
+    }
+
+    function toggleMusic() {
+        if (audioTrack.paused) {
+            audioTrack.play()
+                .then(() => {
+                    playBtn.innerText = "⏸";
+                })
+                .catch(err => {
+                    alert("Make sure 'song.mp3' is placed inside your project folder next to this file!");
+                    console.log("Audio play error: ", err);
+                });
+        } else {
+            audioTrack.pause();
+            playBtn.innerText = "▶";
+        }
+    }
+
+    audioTrack.addEventListener('timeupdate', () => {
+        const mins = Math.floor(audioTrack.currentTime / 60);
+        const secs = Math.floor(audioTrack.currentTime % 60);
+        timeDisplay.innerText = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+    });
+
+    audioTrack.addEventListener('ended', () => {
+        playBtn.innerText = "▶";
+        timeDisplay.innerText = "0:00";
+    });
+
+    function switchView(viewId) {
+        const views = document.querySelectorAll('.view');
+        views.forEach(v => {
+            v.classList.remove('active');
+            v.style.display = "none";
+        });
+        
+        const targetView = document.getElementById(viewId);
+        if (targetView) {
+            targetView.style.display = "flex";
+            setTimeout(() => {
+                targetView.classList.add('active');
+            }, 50);
+        }
+        
+        if (viewId !== 'gift-4' && !audioTrack.paused) {
+            audioTrack.pause();
+            playBtn.innerText = "▶";
+        }
+    }
+
+    function showGiftPage(giftId) {
+        switchView(giftId);
+    }
+
+    function showGiftsHub() {
+        switchView("view-gifts");
+    }
+</script>
+
+</body>
+</html>
